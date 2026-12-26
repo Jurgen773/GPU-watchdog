@@ -137,17 +137,19 @@ chips:
 
 
 providers:
-  # Mironet.cz — vyhledávání RTX 5070 / 5070 Ti / RX 9070 XT + sekce rozbaleno/výprodej (ověřeno z GitHub Actions ✅)
-  mironet:
-    enabled: true
-
-  # Suntech.cz — kategorie grafických karet + výprodej (ověřeno z GitHub Actions ✅)
+  # Suntech.cz — kategorie grafických karet + výprodej (100 % funkční i z GitHub Actions US IP ✅)
   suntech:
     enabled: true
 
-  # Datart.cz — dedikované kategorie RTX 5070 / 5070 Ti / RX 9070 XT + rozbaleno/zánovní.
+  # Mironet.cz — vyhledávání RTX 5070 / 5070 Ti / RX 9070 XT + sekce rozbaleno/výprodej.
+  # POZOR: Z amerických IP GitHub Actions vrací Mironet CAPTCHA („Ověřte, že nejste robot“),
+  # ale při lokálním spuštění z české domácí IP funguje čistě na 100 %! Pro GitHub Actions nech false.
+  mironet:
+    enabled: false
+
+  # Datart.cz — dedikované kategorie RTX 5070 / 5070 Ti / RX 9070 XT + rozbaleno/zánovní (24m záruka).
   # POZOR: Datart geo-blokuje americké IP adresy GitHub Actions (ConnectTimeout),
-  # ale z české IP (lokální spuštění na PC) funguje na 100 %! Pro běh na GitHubu nech false.
+  # ale při lokálním spuštění z české domácí IP funguje čistě na 100 %! Pro GitHub Actions nech false.
   datart:
     enabled: false
 

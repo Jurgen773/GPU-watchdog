@@ -174,6 +174,37 @@ class TestGpuWatchdog(unittest.TestCase):
             self.assertTrue(maybe_send_error_alert(["Test err"], state, cooldown_hours=6.0, now_utc=t0 + timedelta(hours=7)))
             self.assertEqual(mock_mail.call_count, 2)
 
+        # Mironet fail-fast stops immediately when presented with a robot check page
+        from providers.mironet import fetch_mironet_offers
+
+        call_count = {"n": 0}
+
+        class _FakeRobotSess:
+            headers: dict = {}
+
+            def get(self, *args, **kwargs):
+                call_count["n"] += 1
+                return type(
+                    "_R",
+                    (),
+                    {
+                        "status_code": 200,
+                        "encoding": "utf-8",
+                        "text": "<html><head><title>Ověřte, že nejste robot</title></head></html>",
+                        "raise_for_status": lambda self: None,
+                    },
+                )()
+
+            def close(self):
+                pass
+
+        errs: list[str] = []
+        with patch("providers.mironet.requests.Session", return_value=_FakeRobotSess()):
+            m_res = fetch_mironet_offers({"RTX 5070", "RTX 5070 Ti"}, delay_seconds=0.0, errors_out=errs)
+        self.assertEqual(m_res, [])
+        self.assertEqual(call_count["n"], 1)  # Stopped after 1st query instead of hammering 8 times!
+        self.assertEqual(len(errs), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

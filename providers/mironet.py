@@ -19,6 +19,7 @@ MIRONET_SEARCH_URL = f"{MIRONET_BASE_URL}/ProductList/showSearch?EXPS={{query}}"
 _OUT_OF_STOCK_RE = re.compile(r"(?:nen[ií]\s+skladem|vyprod[aá]no|nelze\s+objednat|hl[ií]dac[ií]\s+pes|ukon[cč]en)", re.IGNORECASE)
 _IN_STOCK_BTN_RE = re.compile(r"(?:do\s+ko[sš][ií]ku|koupit)", re.IGNORECASE)
 _DP_ID_RE = re.compile(r"\+dp(\d+)/?")
+_ROBOT_CHECK_RE = re.compile(r"(?:ov[eě][rř]te,\s*[zž]e\s+nejste\s+robot|captcha)", re.IGNORECASE)
 
 
 def parse_mironet_html(html: str, enabled_chips: set[str]) -> list[GpuOffer]:
@@ -144,6 +145,13 @@ def fetch_mironet_offers(
                     logger.warning("Mironet: 2 po sobě jdoucí chyby — ukončuji zbývající dotazy (fail-fast).")
                     break
                 continue
+
+            if _ROBOT_CHECK_RE.search(resp.text[:3000]):
+                msg = "Mironet.cz: vrátil CAPTCHA kontrolu ('Ověřte, že nejste robot' — typické z US GitHub Actions IP)."
+                logger.warning(msg)
+                if errors_out is not None:
+                    errors_out.append(msg)
+                break
 
             for offer in parse_mironet_html(resp.text, enabled_chips):
                 existing = dedup.get(offer.id)

@@ -7,6 +7,17 @@ Rychlý deterministický hlídač rozbalených, zánovních a akčních grafick�
 - **Plně nastavitelný a česky popsaný [`config.yaml`](config.yaml):** upravíš snadno i z mobilu přímo na GitHubu.
 - **Nulový spam:** deduplikace v `state.json` (upozorní jen na nový kus, zlevnění nebo návrat skladem) a **0 prázdných git commitů**, když se nic nezmění.
 
+## Kompatibilita e-shopů (GitHub Actions US IP vs. lokální česká IP)
+
+| E-shop | GitHub Actions (US IP) | Lokální běh z ČR (Windows / Raspberry Pi) |
+| --- | --- | --- |
+| **Suntech.cz** | ✅ Funguje napřímo (~3 s) | ✅ Funguje napřímo |
+| **Datart.cz** (včetně Rozbaleno/Zánovní 24m) | ❌ Geo-blokace US IP (`ConnectTimeout`) | ✅ Funguje napřímo |
+| **Mironet.cz** (včetně Rozbaleno/Výprodej) | ❌ CAPTCHA z US IP | ✅ Funguje napřímo |
+| **Alza.cz** | ❌ Cloudflare `403` (jen přes volitelný `alza_apify`) | ❌ Cloudflare `403` |
+
+*Ve výchozím `config.yaml` je pro bezchybný běh na GitHub Actions zapnutý `suntech: enabled: true` a `datart`/`mironet` jsou `false`. Pokud watchdog spustíš lokálně z české IP (např. přes Windows Plánovač úloh), stačí v `config.yaml` přepnout `datart` a `mironet` na `true`.*
+
 ## Nastavení GitHub Secrets (`Settings -> Secrets and variables -> Actions`)
 
 | Secret | Povinný | Význam |
