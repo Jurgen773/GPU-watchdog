@@ -54,11 +54,18 @@ jobs:
 
       - name: Run unit tests
         run: |
-          python -m unittest discover -s tests -t . -v
+          set -o pipefail
+          out=$(python -m unittest discover -s tests -t . -v 2>&1) || {
+            echo "$out"
+            echo "::error::$(echo "$out" | tail -n 20 | tr '\n' ' ')"
+            exit 1
+          }
+          echo "$out"
 
       - name: Live smoke test — Datart + Mironet + Suntech from GitHub Actions IP
         run: |
-          python -c "
+          set -o pipefail
+          out=$(python -c "
           from providers.datart import fetch_datart_offers
           from providers.mironet import fetch_mironet_offers
           from providers.suntech import fetch_suntech_offers
@@ -69,4 +76,10 @@ jobs:
           s = fetch_suntech_offers(chips, delay_seconds=0.1, errors_out=s_errs)
           print(f'Smoke results -> Datart: {len(d)} (errs={d_errs}), Mironet: {len(m)} (errs={m_errs}), Suntech: {len(s)} (errs={s_errs})')
           assert len(d) + len(m) + len(s) > 0, 'All 3 live providers returned 0 offers from GitHub Actions IP!'
-          "
+          " 2>&1) || {
+            echo "$out"
+            echo "::error::$(echo "$out" | tail -n 15 | tr '\n' ' ')"
+            exit 1
+          }
+          echo "$out"
+          echo "::notice::$out"
