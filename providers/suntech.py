@@ -103,7 +103,7 @@ def fetch_suntech_offers(
     try:
         for idx, url in enumerate(SUNTECH_URLS):
             try:
-                resp = session.get(url, timeout=20)
+                resp = session.get(url, timeout=(6, 14))
                 resp.raise_for_status()
                 resp.encoding = "utf-8"
             except requests.RequestException as exc:

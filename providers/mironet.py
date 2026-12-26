@@ -126,17 +126,23 @@ def fetch_mironet_offers(
     session = requests.Session()
     session.headers.update(DEFAULT_HEADERS)
     failed = 0
+    consecutive_failures = 0
 
     try:
         for idx, q in enumerate(queries):
             url = MIRONET_SEARCH_URL.format(query=quote_plus(q))
             try:
-                resp = session.get(url, timeout=18)
+                resp = session.get(url, timeout=(6, 12))
                 resp.raise_for_status()
                 resp.encoding = "utf-8"
+                consecutive_failures = 0
             except requests.RequestException as exc:
                 failed += 1
+                consecutive_failures += 1
                 logger.warning("Mironet fetch failed (%s): %s", q, exc)
+                if consecutive_failures >= 2 and not dedup:
+                    logger.warning("Mironet: 2 po sobě jdoucí chyby — ukončuji zbývající dotazy (fail-fast).")
+                    break
                 continue
 
             for offer in parse_mironet_html(resp.text, enabled_chips):
@@ -149,8 +155,8 @@ def fetch_mironet_offers(
     finally:
         session.close()
 
-    if failed == len(queries) and queries and errors_out is not None:
-        errors_out.append("Mironet.cz: všechny požadavky selhaly (možný výpadek nebo blokace).")
+    if (failed == len(queries) or (consecutive_failures >= 2 and not dedup)) and queries and errors_out is not None:
+        errors_out.append("Mironet.cz: požadavky selhaly nebo vypršely (možný výpadek nebo geo-blokace).")
 
     logger.info("Mironet: nalezeno %d nabídek (%d rozbaleno/zánovní/použité).", len(dedup), sum(1 for o in dedup.values() if o.condition != "new"))
     return list(dedup.values())

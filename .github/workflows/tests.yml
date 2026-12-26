@@ -66,15 +66,16 @@ jobs:
         run: |
           set -o pipefail
           out=$(python -c "
+          import time
           from providers.datart import fetch_datart_offers
           from providers.mironet import fetch_mironet_offers
           from providers.suntech import fetch_suntech_offers
           chips = {'RTX 5070', 'RTX 5070 Ti', 'RX 9070 XT'}
           d_errs, m_errs, s_errs = [], [], []
-          d = fetch_datart_offers(chips, delay_seconds=0.1, errors_out=d_errs)
-          m = fetch_mironet_offers(chips, delay_seconds=0.1, errors_out=m_errs)
-          s = fetch_suntech_offers(chips, delay_seconds=0.1, errors_out=s_errs)
-          print(f'Smoke results -> Datart: {len(d)} (errs={d_errs}), Mironet: {len(m)} (errs={m_errs}), Suntech: {len(s)} (errs={s_errs})')
+          t0 = time.monotonic(); d = fetch_datart_offers(chips, delay_seconds=0.1, errors_out=d_errs); td = round(time.monotonic() - t0, 1)
+          t0 = time.monotonic(); m = fetch_mironet_offers(chips, delay_seconds=0.1, errors_out=m_errs); tm = round(time.monotonic() - t0, 1)
+          t0 = time.monotonic(); s = fetch_suntech_offers(chips, delay_seconds=0.1, errors_out=s_errs); ts = round(time.monotonic() - t0, 1)
+          print(f'Smoke results -> Datart: {len(d)} ({td}s, errs={d_errs}) | Mironet: {len(m)} ({tm}s, errs={m_errs}) | Suntech: {len(s)} ({ts}s, errs={s_errs})')
           assert len(d) + len(m) + len(s) > 0, 'All 3 live providers returned 0 offers from GitHub Actions IP!'
           " 2>&1) || {
             echo "$out"

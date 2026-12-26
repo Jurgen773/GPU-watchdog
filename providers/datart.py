@@ -128,16 +128,22 @@ def fetch_datart_offers(
     session = requests.Session()
     session.headers.update(DEFAULT_HEADERS)
     failed = 0
+    consecutive_failures = 0
 
     try:
         for idx, url in enumerate(urls):
             try:
-                resp = session.get(url, timeout=18)
+                resp = session.get(url, timeout=(6, 12))
                 resp.raise_for_status()
                 resp.encoding = "utf-8"
+                consecutive_failures = 0
             except requests.RequestException as exc:
                 failed += 1
+                consecutive_failures += 1
                 logger.warning("Datart fetch failed (%s): %s", url, exc)
+                if consecutive_failures >= 2 and not dedup:
+                    logger.warning("Datart: 2 po sobě jdoucí chyby — ukončuji zbývající dotazy (fail-fast).")
+                    break
                 continue
 
             for offer in parse_datart_html(resp.text, enabled_chips):
@@ -150,8 +156,8 @@ def fetch_datart_offers(
     finally:
         session.close()
 
-    if failed == len(urls) and urls and errors_out is not None:
-        errors_out.append("Datart.cz: všechny požadavky selhaly (možný výpadek nebo blokace).")
+    if (failed == len(urls) or (consecutive_failures >= 2 and not dedup)) and urls and errors_out is not None:
+        errors_out.append("Datart.cz: požadavky selhaly nebo vypršely (možný výpadek nebo geo-blokace).")
 
     logger.info("Datart: nalezeno %d nabídek (%d rozbaleno/zánovní/použité).", len(dedup), sum(1 for o in dedup.values() if o.condition != "new"))
     return list(dedup.values())
