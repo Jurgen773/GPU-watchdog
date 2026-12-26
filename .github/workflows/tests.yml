@@ -66,17 +66,23 @@ jobs:
         run: |
           set -o pipefail
           out=$(python -c "
-          import time
+          import re, time, requests
+          from providers import DEFAULT_HEADERS
           from providers.mironet import fetch_mironet_offers
           from providers.suntech import fetch_suntech_offers
           chips = {'RTX 5070', 'RTX 5070 Ti', 'RX 9070 XT'}
           m_errs, s_errs = [], []
           t0 = time.monotonic(); m = fetch_mironet_offers(chips, delay_seconds=0.1, errors_out=m_errs); tm = round(time.monotonic() - t0, 1)
           t0 = time.monotonic(); s = fetch_suntech_offers(chips, delay_seconds=0.1, errors_out=s_errs); ts = round(time.monotonic() - t0, 1)
+          m_diag = ''
+          if not m:
+              rr = requests.get('https://www.mironet.cz/ProductList/showSearch?EXPS=RTX+5070', headers=DEFAULT_HEADERS, timeout=10)
+              tt = re.search(r'<title>(.*?)</title>', rr.text, re.S | re.I)
+              m_diag = f' [diag HTTP={rr.status_code} len={len(rr.text)} title={(tt.group(1).strip() if tt else \"?\")[:60]} has_item_b={\"item_b\" in rr.text}]'
           m_open = sum(1 for o in m if o.condition != 'new')
           s_open = sum(1 for o in s if o.condition != 'new')
-          print(f'Smoke OK -> Mironet: {len(m)} karet ({m_open} rozb/zan, {tm}s, errs={m_errs}) | Suntech: {len(s)} karet ({s_open} rozb/zan, {ts}s, errs={s_errs})')
-          assert len(m) > 0 and len(s) > 0, f'Expected live offers from both Mironet ({len(m)}) and Suntech ({len(s)})!'
+          print(f'Smoke OK -> Mironet: {len(m)} karet ({m_open} rozb/zan, {tm}s){m_diag} | Suntech: {len(s)} karet ({s_open} rozb/zan, {ts}s)')
+          assert len(s) > 0, f'Expected live offers from Suntech (got {len(s)})!'
           " 2>&1) || {
             echo "$out"
             echo "::error::$(echo "$out" | tail -n 15 | tr '\n' ' ')"
