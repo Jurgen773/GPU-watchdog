@@ -137,17 +137,19 @@ chips:
 
 
 providers:
-  # Datart.cz — dedikované kategorie RTX 5070 / 5070 Ti / RX 9070 XT + vyhledávání rozbaleno/zánovní
-  datart:
-    enabled: true
-
-  # Mironet.cz — vyhledávání RTX 5070 / 5070 Ti / RX 9070 XT + sekce rozbaleno/výprodej
+  # Mironet.cz — vyhledávání RTX 5070 / 5070 Ti / RX 9070 XT + sekce rozbaleno/výprodej (ověřeno z GitHub Actions ✅)
   mironet:
     enabled: true
 
-  # Suntech.cz — kategorie grafických karet + výprodej
+  # Suntech.cz — kategorie grafických karet + výprodej (ověřeno z GitHub Actions ✅)
   suntech:
     enabled: true
+
+  # Datart.cz — dedikované kategorie RTX 5070 / 5070 Ti / RX 9070 XT + rozbaleno/zánovní.
+  # POZOR: Datart geo-blokuje americké IP adresy GitHub Actions (ConnectTimeout),
+  # ale z české IP (lokální spuštění na PC) funguje na 100 %! Pro běh na GitHubu nech false.
+  datart:
+    enabled: false
 
   # Volitelný oficiální Apify REST API provider pro Alza.cz (bez obcházení Cloudflare!).
   # Pro zapnutí nastav enabled: true, vlož actor_id a přidej APIFY_API_TOKEN do GitHub Secrets.

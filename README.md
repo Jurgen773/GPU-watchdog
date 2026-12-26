@@ -1,6 +1,6 @@
 # GPU Watchdog (0 AI)
 
-Rychlý deterministický hlídač rozbalených, zánovních a akčních grafických karet (**RTX 5070**, **RTX 5070 Ti**, **RX 9070 XT**) napříč přístupnými českými e-shopy (**Datart.cz**, **Mironet.cz**, **Suntech.cz** + volitelný oficiální Apify REST API modul pro Alza.cz).
+Rychlý deterministický hlídač rozbalených, zánovních a akčních grafických karet (**RTX 5070**, **RTX 5070 Ti**, **RX 9070 XT**) napříč přístupnými českými e-shopy (**Mironet.cz**, **Suntech.cz** přímo z GitHub Actions + **Datart.cz** pro lokální běh z ČR + volitelný oficiální Apify REST API modul pro Alza.cz).
 
 - **0 AI, 0 nákladů:** 100 % Python bez Gemini/OpenAI volání — běží během pár sekund i 4× za hodinu.
 - **Anti-Fake-Discount filtr:** každou rozbalenou/zánovní kartu srovnává nejen s původní cenou modelu, ale hlavně s **nejlevnější NOVOU kartou téhož čipu** napříč e-shopy.
