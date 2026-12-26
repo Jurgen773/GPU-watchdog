@@ -1,0 +1,172 @@
+# =============================================================================
+# GPU-WATCHDOG — KONFIGURACE SLEDOVÁNÍ GRAFICKÝCH KARET (0 AI, 100 % PYTHON)
+# =============================================================================
+# Tento soubor můžeš kdykoli upravit i přímo z mobilu na GitHubu (tlačítko tužky).
+# Každý commit automaticky ověří CI test, takže tě upozorní na případný překlep.
+# =============================================================================
+
+general:
+  # true = hlásit POUZE karty, které jsou reálně skladem / ihned k objednání.
+  # false = hlásit i karty „Na dotaz“ / „Na objednávku“ (nedoporučeno, hodně šumu).
+  only_in_stock: true
+
+  # O kolik Kč musí už dříve nahlášená karta ještě zlevnit, aby přišel nový alert.
+  # Zabraňuje spamu při drobných haléřových nebo 10Kč výkyvech.
+  repeat_alert_min_drop_czk: 300
+
+  # O kolik % musí už dříve nahlášená karta zlevnit pro nový alert.
+  # Stačí splnit ALESPOŇ JEDNU z podmínek (buď pokles v Kč, NEBO pokles v %).
+  repeat_alert_min_drop_pct: 2.0
+
+  # true = pokud se dříve vyprodaná rozbalená/zánovní karta vrátí skladem,
+  # pošli znovu upozornění (často se uvolní z nevyzvednuté objednávky!).
+  restock_alert: true
+
+  # Jak často maximálně poslat chybový e-mail při výpadku e-shopu (v hodinách).
+  # Chrání tě před 96 chybovými maily denně, když některý e-shop dočasně vypadne.
+  error_alert_cooldown_hours: 6
+
+  # Kolik dní držet historii nejnižších cen pro přehled na GitHub Pages dashboardu.
+  price_history_days: 30
+
+
+conditions:
+  # ---------------------------------------------------------------------------
+  # ROZBALENO (typicky plná záruka 24 měsíců, vráceno ve 14denní lhůtě)
+  # ---------------------------------------------------------------------------
+  rozbaleno:
+    # true = sledovat rozbalené karty | false = ignorovat
+    enabled: true
+
+    # Minimální sleva v % proti nové ceně (buď proti přeškrtnuté/nové ceně
+    # stejného modelu, nebo proti nejlevnější nové kartě téhož čipu — bere se
+    # ta PŘÍSNĚJŠÍ / realističtější hodnota podle anti-fake-discount filtru).
+    min_discount_pct: 10.0
+
+    # ANTI-FAKE-DISCOUNT FILTR (maximální cena oproti nejlevnější NOVÉ kartě čipu):
+    #   0.0  = rozbalená karta NESMÍ stát víc než nejlevnější NOVÁ karta téhož čipu.
+    #  -5.0  = rozbalená karta musí být aspoň o 5 % levnější než nejlevnější nová!
+    #  +3.0  = povolí i rozbalenou prémiovou edici až o 3 % nad nejlevnější novou.
+    #  null  = filtr vypnout (řídit se jen slevou proti původní ceně modelu).
+    max_above_cheapest_new_pct: 0.0
+
+  # ---------------------------------------------------------------------------
+  # ZÁNOVNÍ (lehce použité / vystavené, často záruka 21–24 měsíců)
+  # ---------------------------------------------------------------------------
+  zanovni:
+    # true = sledovat zánovní karty | false = ignorovat
+    enabled: true
+
+    # U zánovních kusů vyžadujeme vyšší slevu než u jen rozbalených.
+    min_discount_pct: 14.0
+
+    # Zánovní kus musí být aspoň o 5 % pod nejlevnější novou kartou stejného čipu.
+    max_above_cheapest_new_pct: -5.0
+
+  # ---------------------------------------------------------------------------
+  # POUŽITÉ / BAZAROVÉ (viditelné známky použití, často jen 12 měsíců záruka)
+  # ---------------------------------------------------------------------------
+  pouzite:
+    # Ve výchozím stavu vypnuto — zapni na true, pokud chceš i 12m použité kusy.
+    enabled: false
+
+    # Minimální sleva v % pro použité kusy.
+    min_discount_pct: 20.0
+
+    # Použitý kus musí být aspoň o 12 % pod nejlevnější novou kartou.
+    max_above_cheapest_new_pct: -12.0
+
+
+chips:
+  # ---------------------------------------------------------------------------
+  # NVIDIA GeForce RTX 5070 (12 GB) — striktně oddělená od 5070 Ti
+  # ---------------------------------------------------------------------------
+  "RTX 5070":
+    # true = sledovat tento čip | false = přeskočit
+    enabled: true
+
+    # Absolutní cenový strop v Kč pro ROZBALENÉ / ZÁNOVNÍ kusy (null = bez stropu).
+    # I když má karta velkou „papírovou“ slevu, nad tímto stropem nepošle alert.
+    max_price_czk: 16500
+
+    # Cílová cena v Kč pro ÚPLNĚ NOVOU kartu (null = nové karty nehlásit).
+    # Pokud jakákoli NOVÁ RTX 5070 skladem spadne na nebo pod tuto částku, přijde alert!
+    watch_new_below_czk: 14500
+
+    # Volitelné přepsání min. % slevy jen pro tento čip (null = použít hodnotu z conditions).
+    min_discount_pct_override: null
+
+    # Zakázaná klíčová slova v názvu (case-insensitive) — takové karty se vždy vyřadí.
+    # Příklad: ["blower", "oem", "ventus 2x"]
+    blocked_keywords: ["blower", "oem"]
+
+    # Preferované edice — v e-mailu i na webu dostanou hvězdičku ⭐ (nevyřazuje ostatní).
+    preferred_keywords: ["tuf", "gaming oc", "gaming trio", "suprim", "strix", "prime", "aorus", "aero"]
+
+  # ---------------------------------------------------------------------------
+  # NVIDIA GeForce RTX 5070 Ti (16 GB)
+  # ---------------------------------------------------------------------------
+  "RTX 5070 Ti":
+    enabled: true
+
+    # Absolutní cenový strop v Kč pro ROZBALENÉ / ZÁNOVNÍ RTX 5070 Ti.
+    max_price_czk: 23500
+
+    # Cílová cena v Kč pro ÚPLNĚ NOVOU RTX 5070 Ti (alert na výjimečnou akci).
+    watch_new_below_czk: 21500
+
+    min_discount_pct_override: null
+    blocked_keywords: ["blower", "oem"]
+    preferred_keywords: ["tuf", "gaming oc", "gaming trio", "suprim", "strix", "prime", "aorus", "aero", "vanguard"]
+
+  # ---------------------------------------------------------------------------
+  # AMD Radeon RX 9070 XT (16 GB) — striktně oddělená od non-XT 9070 / 9070 GRE
+  # ---------------------------------------------------------------------------
+  "RX 9070 XT":
+    enabled: true
+
+    # Absolutní cenový strop v Kč pro ROZBALENÉ / ZÁNOVNÍ RX 9070 XT.
+    max_price_czk: 19500
+
+    # Cílová cena v Kč pro ÚPLNĚ NOVOU RX 9070 XT.
+    watch_new_below_czk: 17500
+
+    min_discount_pct_override: null
+    blocked_keywords: ["blower", "oem"]
+    preferred_keywords: ["nitro+", "pure", "pulse", "hellhound", "red devil", "taichi", "tuf", "gaming oc", "aorus", "mercury"]
+
+
+providers:
+  # Datart.cz — dedikované kategorie RTX 5070 / 5070 Ti / RX 9070 XT + vyhledávání rozbaleno/zánovní
+  datart:
+    enabled: true
+
+  # Mironet.cz — vyhledávání RTX 5070 / 5070 Ti / RX 9070 XT + sekce rozbaleno/výprodej
+  mironet:
+    enabled: true
+
+  # Suntech.cz — kategorie grafických karet + výprodej
+  suntech:
+    enabled: true
+
+  # Volitelný oficiální Apify REST API provider pro Alza.cz (bez obcházení Cloudflare!).
+  # Pro zapnutí nastav enabled: true, vlož actor_id a přidej APIFY_API_TOKEN do GitHub Secrets.
+  alza_apify:
+    enabled: false
+    actor_id: ""
+
+
+notifications:
+  # Posílat přehledný HTML + textový e-mail přes Gmail SMTP (vyžaduje GitHub Secrets
+  # GMAIL_USER a GMAIL_APP_PASSWORD; volitelně ALERT_EMAIL_TO pro jiného příjemce).
+  email_enabled: true
+
+  # Instantní push notifikace do mobilu do 1 sekundy přes bezplatnou službu https://ntfy.sh
+  # Stačí nainstalovat aplikaci ntfy na mobil, přihlásit se k vlastnímu tajnému topicu
+  # a název topicu zadat buď sem, nebo bezpečněji do GitHub Secret `NTFY_TOPIC`.
+  ntfy_enabled: false
+  ntfy_server: "https://ntfy.sh"
+  ntfy_topic: ""
+
+  # Instantní push přes Telegram bota (vyžaduje Secrets TELEGRAM_BOT_TOKEN a TELEGRAM_CHAT_ID).
+  telegram_enabled: false

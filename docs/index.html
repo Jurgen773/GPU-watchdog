@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPU Watchdog — Rozbalené &amp; akční RTX 5070 / 5070 Ti / RX 9070 XT</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: #f8fafc; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-sub a { color: #93c5fd; text-decoration: none; }
+    .section-title { font-size: 17px; font-weight: 700; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .deal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .deal-main { flex: 1 1 420px; min-width: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .b-shop { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .b-chip { background: #312e81; color: #c7d2fe; }
+    .b-rozbaleno { background: #065f46; color: #d1fae5; }
+    .b-zanovni { background: #92400e; color: #fef3c7; }
+    .b-pouzite { background: #374151; color: #e5e7eb; }
+    .b-new { background: #1d4ed8; color: #dbeafe; }
+    .deal-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+    .deal-title a { color: #f9fafb; text-decoration: none; }
+    .deal-title a:hover { text-decoration: underline; }
+    .deal-meta { font-size: 12px; color: var(--muted); }
+    .deal-right { text-align: right; min-width: 170px; }
+    .price { font-size: 22px; font-weight: 800; color: #ffffff; }
+    .disc { font-size: 13px; font-weight: 700; color: var(--green); margin-top: 2px; }
+    .btn {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--blue);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .empty {
+      background: var(--card);
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 26px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; background: #0f172a; }
+    td.num, th.num { text-align: right; }
+    @media (max-width: 680px) {
+      .deal-right { text-align: left; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🎯 GPU Watchdog</h1>
+        <div class="sub">Rozbalené, zánovní &amp; akční RTX 5070 / RTX 5070 Ti / RX 9070 XT (0 AI, deterministicky)</div>
+      </div>
+      <div class="pill" id="meta-pill">Načítám data…</div>
+    </header>
+
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="section-title">🔥 Aktuální nabídky splňující tvé limity</div>
+    <div id="deals-list"></div>
+
+    <div class="section-title">⚙️ Aktivní limity (z config.yaml)</div>
+    <div id="limits-table"></div>
+  </div>
+
+  <script>
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtCzk(v) {
+      if (v == null || isNaN(Number(v))) return "—";
+      return `${Math.round(Number(v)).toLocaleString("cs-CZ")} Kč`;
+    }
+
+    async function init() {
+      let data = null;
+      try {
+        const resp = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        data = await resp.json();
+      } catch (err) {
+        document.getElementById("meta-pill").textContent = "Chyba načtení dat";
+        document.getElementById("deals-list").innerHTML = `<div class="empty">Nepodařilo se načíst data.json (${esc(err.message)}).</div>`;
+        return;
+      }
+
+      const upd = data.updated_at_cz || "zatím nespouštěno";
+      document.getElementById("meta-pill").textContent =
+        `Aktualizace: ${upd} · ${data.total_offers_scanned || 0} karet (${data.open_box_offers_scanned || 0} rozbaleno/zánovní)`;
+
+      // KPI: cheapest new card per chip + 30d low
+      const cheapest = data.cheapest_new_by_chip || {};
+      const hist = data.price_history || {};
+      const chipNames = Object.keys((data.config_summary && data.config_summary.chips) || cheapest);
+      const kpiHtml = chipNames.map(chip => {
+        const info = cheapest[chip];
+        const series = Array.isArray(hist[chip]) ? hist[chip] : [];
+        const min30New = series.map(p => p.min_new_czk).filter(v => v != null);
+        const min30Open = series.map(p => p.min_open_box_czk).filter(v => v != null);
+        const low30 = min30New.length ? Math.min(...min30New) : null;
+        const lowOpen = min30Open.length ? Math.min(...min30Open) : null;
+        return `
+          <div class="kpi">
+            <div class="kpi-label">Nejlevnější NOVÁ ${esc(chip)}</div>
+            <div class="kpi-val">${info ? fmtCzk(info.price_czk) : "—"}</div>
+            <div class="kpi-sub">
+              ${info ? `${esc(info.provider)} · <a href="${esc(info.url)}" target="_blank" rel="noopener">${esc(info.title)}</a>` : "Čeká na první běh"}
+            </div>
+            <div class="kpi-sub" style="margin-top:6px;">
+              30d dno nová: <strong>${fmtCzk(low30)}</strong> · rozbaleno: <strong>${fmtCzk(lowOpen)}</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("kpi-grid").innerHTML = kpiHtml;
+
+      // Active qualifying deals
+      const deals = Array.isArray(data.active_deals) ? data.active_deals : [];
+      if (!deals.length) {
+        document.getElementById("deals-list").innerHTML =
+          `<div class="empty">Momentálně není skladem žádná rozbalená/zánovní ani akční karta splňující tvé limity. Jakmile se objeví, přijde ti upozornění.</div>`;
+      } else {
+        document.getElementById("deals-list").innerHTML = deals.map(d => {
+          const condClass = `b-${esc(d.condition || "new")}`;
+          const warr = d.warranty_months ? ` (${d.warranty_months}m)` : "";
+          const star = d.is_preferred ? "⭐ " : "";
+          const discTxt = d.effective_discount_pct != null
+            ? `−${Number(d.effective_discount_pct).toFixed(1)} %${d.savings_vs_ref_czk ? ` (−${fmtCzk(d.savings_vs_ref_czk)})` : ""}`
+            : "";
+          const vsNew = d.discount_vs_cheapest_new_pct != null
+            ? ` · ${Number(d.discount_vs_cheapest_new_pct) >= 0 ? "+" : ""}${Number(d.discount_vs_cheapest_new_pct).toFixed(1)} % vs. nejlevnější nová (${fmtCzk(d.cheapest_new_chip_price_czk)})`
+            : "";
+          return `
+            <div class="deal-card">
+              <div class="deal-main">
+                <div class="badges">
+                  <span class="badge b-shop">${esc(d.provider)}</span>
+                  <span class="badge b-chip">${esc(d.chip)}</span>
+                  <span class="badge ${condClass}">${esc(d.condition_label || d.condition)}${esc(warr)}</span>
+                </div>
+                <div class="deal-title">${star}<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a></div>
+                <div class="deal-meta">📦 ${esc(d.availability_text || "Skladem")}${vsNew}</div>
+              </div>
+              <div class="deal-right">
+                <div class="price">${fmtCzk(d.price_czk)}</div>
+                ${discTxt ? `<div class="disc">${esc(discTxt)}</div>` : ""}
+                <a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">Otevřít v e-shopu →</a>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Config summary table
+      const chipsCfg = (data.config_summary && data.config_summary.chips) || {};
+      const condCfg = (data.config_summary && data.config_summary.conditions) || {};
+      const rozbMin = condCfg.rozbaleno ? `${condCfg.rozbaleno.min_discount_pct}%` : "—";
+      const zanMin = condCfg.zanovni && condCfg.zanovni.enabled ? `${condCfg.zanovni.min_discount_pct}%` : "vypnuto";
+      const rows = Object.entries(chipsCfg).map(([chip, cfg]) => `
+        <tr>
+          <td><strong>${esc(chip)}</strong> ${cfg.enabled ? "" : "(vypnuto)"}</td>
+          <td class="num">${fmtCzk(cfg.max_price_czk)}</td>
+          <td class="num">${fmtCzk(cfg.watch_new_below_czk)}</td>
+          <td class="num">${cfg.min_discount_pct_override != null ? `${cfg.min_discount_pct_override}%` : `${rozbMin} / ${zanMin}`}</td>
+        </tr>
+      `).join("");
+      document.getElementById("limits-table").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Čip</th>
+              <th class="num">Strop Rozbaleno/Zánovní</th>
+              <th class="num">Alert i na NOVOU pod</th>
+              <th class="num">Min. sleva (Rozbal. / Zánov.)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    init();
+  </script>
+</body>
+</html>
